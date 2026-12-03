@@ -1,0 +1,4 @@
+[main] checks: 16820 bytes, syntax OK, external refs = 0
+[main] capture tools: /home/hatch/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+[main] gameplay: 455 frames, 0 page errors
+[main] scenes captured: prompt 122f, code 153f, terminal 41f

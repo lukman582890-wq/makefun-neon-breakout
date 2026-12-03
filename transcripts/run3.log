@@ -1,0 +1,25 @@
+[main] checks: 16820 bytes, syntax OK, external refs = 0
+[main] capture tools: /home/hatch/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+[main] gameplay: 490 frames, 0 page errors
+[main] scenes captured: prompt 126f, code 164f, terminal 41f
+[main] scene durations: 6.87 + 6.17 + 6.87 + 19.40
+[main] done: /home/hatch/workspace/makefun-bounty1/output/video.mp4 (39.30s, referral code "REFCODE")
+{
+  "video": "/home/hatch/workspace/makefun-bounty1/output/video.mp4",
+  "durationSec": 39.3,
+  "width": 1920,
+  "height": 1080,
+  "referralCodeUsed": "REFCODE",
+  "scenes": {
+    "prompt": 6.866667,
+    "code": 6.166667,
+    "terminal": 6.866667,
+    "gameplay": 19.4
+  },
+  "checks": {
+    "bytes": 16820,
+    "externalRefs": 0,
+    "syntaxOk": true
+  },
+  "gameplayFrames": 490
+}
