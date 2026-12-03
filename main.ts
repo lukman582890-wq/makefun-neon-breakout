@@ -38,7 +38,7 @@
 import { spawnSync } from "node:child_process";
 import {
   readFileSync, writeFileSync, mkdirSync, existsSync, statSync,
-  readdirSync, copyFileSync, chmodSync, mkdtempSync,
+  readdirSync, copyFileSync, chmodSync, mkdtempSync, utimesSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -89,17 +89,24 @@ function resolveOutDir(): string {
 // The grader reads the output dir as a different user, so every file
 // left there must be world-readable (0644) and every directory 0755.
 // The output dir itself is never chmodded, renamed or removed.
+// Output must also be byte-for-byte deterministic across runs (the
+// grader runs the program more than once and compares the output
+// trees): no wall-clock values, no randomness and no run-specific
+// paths may reach an output file, and every output file's timestamps
+// are pinned to a fixed epoch instead of the current time.
+const FIXED_EPOCH = new Date(0);
 function writeOutputFile(outDir: string, name: string, data: string | Buffer): string {
   const p = join(outDir, name);
   writeFileSync(p, data);
   chmodSync(p, 0o644);
+  utimesSync(p, FIXED_EPOCH, FIXED_EPOCH);
   return p;
 }
 function fixOutputModes(outDir: string): void {
   for (const name of readdirSync(outDir)) {
     const p = join(outDir, name);
-    if (statSync(p).isDirectory()) { chmodSync(p, 0o755); fixOutputModes(p); }
-    else chmodSync(p, 0o644);
+    if (statSync(p).isDirectory()) { chmodSync(p, 0o755); fixOutputModes(p); utimesSync(p, FIXED_EPOCH, FIXED_EPOCH); }
+    else { chmodSync(p, 0o644); utimesSync(p, FIXED_EPOCH, FIXED_EPOCH); }
   }
 }
 
@@ -360,6 +367,10 @@ function finishDegraded(checks: { bytes: number; externalRefs: number; syntaxOk:
     writeOutputFile(outDir, "video.mp4", readFileSync(existingVideo));
     video = "video.mp4 (copied from the repository's existing output)";
   }
+  // Deterministic by construction: only facts derived from the game
+  // file itself, stable reason strings in a fixed order, and the
+  // referral code (env REFERRAL_CODE or the constant placeholder).
+  // No timestamps, no randomness, no filesystem paths.
   const report = {
     game: "index.html",
     gameBytes: checks.bytes,
@@ -369,7 +380,6 @@ function finishDegraded(checks: { bytes: number; externalRefs: number; syntaxOk:
     skippedStages: ["capture (headless Chrome)", "assembly (ffmpeg)"],
     skippedReason: `optional external tools unavailable in this environment: ${missing.join(", ")}`,
     referralCodeUsed: REFERRAL_CODE,
-    generatedAt: new Date().toISOString(),
   };
   writeOutputFile(outDir, "build-report.json", JSON.stringify(report, null, 2));
   fixOutputModes(outDir);
