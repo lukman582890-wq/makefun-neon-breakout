@@ -1,0 +1,1 @@
+Build a complete neon Breakout game in a single HTML file: a paddle I control with the mouse or arrow keys, a bouncing ball, rows of magenta bricks that burst into particles when hit, score and lives, levels that get faster, a start screen and a game-over screen — playable in any browser with no build step.
